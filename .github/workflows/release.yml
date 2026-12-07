@@ -1,0 +1,53 @@
+# Supply-chain integrity: build once, generate an SBOM, and publish signed SLSA build provenance
+# and SBOM attestations (Sigstore). Anyone can verify where the artifact came from:
+#   gh attestation verify dist/*.whl -R sudhi4devops/banking-devsecops-compliance
+name: release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+jobs:
+  build-attest-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build wheel
+        run: pip install build && python -m build --wheel
+      - name: SBOM (SPDX)
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: spdx-json
+          output-file: sbom.spdx.json
+      - name: SLSA build provenance attestation
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: dist/*.whl
+      - name: SBOM attestation
+        uses: actions/attest-sbom@v4
+        with:
+          subject-path: dist/*.whl
+          sbom-path: sbom.spdx.json
+      - name: Verify the attestations before anything consumes the artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify dist/*.whl -R "${{ github.repository }}"
+          gh attestation verify dist/*.whl -R "${{ github.repository }}" --predicate-type https://spdx.dev/Document/v2.3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: |
+            dist/*.whl
+            sbom.spdx.json

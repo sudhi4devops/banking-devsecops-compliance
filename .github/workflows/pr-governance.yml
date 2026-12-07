@@ -1,0 +1,44 @@
+# Change-control gates on every pull request (PCI DSS 6.5.1, 6.2.3):
+#  - four-eyes: at least one approval from someone other than the author
+#  - every commit is signed (verified by GitHub)
+name: pr-governance
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  four-eyes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v8
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const reviews = await github.paginate(github.rest.pulls.listReviews, {
+              owner: context.repo.owner, repo: context.repo.repo, pull_number: pr.number,
+            });
+            const latest = new Map();
+            for (const r of reviews) latest.set(r.user.login, r.state);
+            const approvers = [...latest].filter(([u, s]) => s === 'APPROVED' && u !== pr.user.login).map(([u]) => u);
+            core.summary.addRaw(`Author: ${pr.user.login}\n\nIndependent approvers: ${approvers.join(', ') || 'none'}\n`).write();
+            if (approvers.length < 1) core.setFailed('Four-eyes rule: needs an approval from someone other than the author');
+
+  signed-commits:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v8
+        with:
+          script: |
+            const commits = await github.paginate(github.rest.pulls.listCommits, {
+              owner: context.repo.owner, repo: context.repo.repo, pull_number: context.payload.pull_request.number,
+            });
+            const unsigned = commits.filter(c => !c.commit.verification?.verified).map(c => c.sha.slice(0, 7));
+            if (unsigned.length) core.setFailed(`Unsigned or unverified commits: ${unsigned.join(', ')}`);
+            else core.info(`All ${commits.length} commits are signed and verified`);

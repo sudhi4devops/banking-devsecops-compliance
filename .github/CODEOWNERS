@@ -1,0 +1,5 @@
+# Changes to controls, policies and pipelines need the security team's approval (separation of duties)
+/controls/                @sudhi4devops
+/compliance/              @sudhi4devops
+/.github/workflows/       @sudhi4devops
+/terraform/               @sudhi4devops

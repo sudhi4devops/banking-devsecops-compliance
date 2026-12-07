@@ -1,0 +1,86 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check . && ruff format --check .
+      - run: pytest
+
+  governance-iac:
+    name: GitHub governance (terraform validate)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform/github-governance
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+      - run: terraform fmt -check -diff
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
+
+  crypto-inventory:
+    name: crypto inventory (post-quantum readiness)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: sudhi4devops/payments-api-encryption
+          path: scan/payments-api-encryption
+      - uses: actions/checkout@v4
+        with:
+          repository: sudhi4devops/banking-secure-landing-zone
+          path: scan/banking-secure-landing-zone
+      - uses: actions/checkout@v4
+        with:
+          repository: sudhi4devops/vault-pki-secrets-management
+          path: scan/vault-pki-secrets-management
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: This repository must contain no broken cryptography
+        run: python -m compliance.crypto_inventory . --exclude tests scan --fail-on BROKEN
+      - name: Inventory of the banking platform repositories (report only)
+        run: |
+          for repo in scan/*; do
+            echo "### $(basename "$repo")" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            python -m compliance.crypto_inventory "$repo" --exclude tests --fail-on never \
+              --json "cbom-$(basename "$repo").json" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cbom
+          path: cbom-*.json
+
+  evidence:
+    name: PCI DSS delivery evidence (this repo)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m compliance.evidence --repo "${{ github.repository }}" --out reports | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

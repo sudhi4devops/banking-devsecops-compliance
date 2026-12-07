@@ -1,0 +1,31 @@
+# Automated checks mapped to PCI DSS v4.0.1 requirements for the software delivery process.
+# Each check is implemented in compliance/evidence.py and produces timestamped evidence.
+framework: PCI DSS v4.0.1
+controls:
+  - id: "6.2.3"
+    title: Code is reviewed before release to production
+    checks: [pr_review_required, merged_prs_independently_approved]
+  - id: "6.2.4"
+    title: Software engineering techniques prevent common vulnerabilities
+    checks: [required_status_checks]
+  - id: "6.3.2"
+    title: Inventory of custom and third-party software components
+    checks: [dependency_alerts_enabled]
+  - id: "6.3.3"
+    title: Known security vulnerabilities are patched
+    checks: [no_open_critical_dependency_alerts]
+  - id: "6.5.1"
+    title: Changes to production follow change-control procedures
+    checks: [merged_prs_independently_approved, no_force_push, no_branch_deletion]
+  - id: "6.5.4"
+    title: Separation of roles between production and pre-production
+    checks: [code_owners_review_required, codeowners_file_present]
+  - id: "7.2.1"
+    title: Access is assigned on least privilege
+    checks: [code_owners_review_required]
+  - id: "10.2.1"
+    title: Audit logs capture individual user actions
+    checks: [signed_commits_required]
+  - id: "11.3.1"
+    title: Internal vulnerability scans
+    checks: [secret_scanning_enabled, required_status_checks]

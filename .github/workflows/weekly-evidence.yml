@@ -1,0 +1,39 @@
+# Continuous compliance: evidence for every repository, every week, retained for 400 days (PCI DSS 10.5.1)
+name: weekly-evidence
+
+on:
+  schedule:
+    - cron: "17 4 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        repo:
+          - sudhi4devops/payments-api-encryption
+          - sudhi4devops/banking-secure-landing-zone
+          - sudhi4devops/vault-pki-secrets-management
+          - sudhi4devops/banking-resilience-dr
+          - sudhi4devops/cuda-fraud-detection-gpu
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m compliance.evidence --repo "${{ matrix.repo }}" --out reports | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - id: name
+        run: echo "slug=$(echo '${{ matrix.repo }}' | tr '/' '_')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evidence-${{ steps.name.outputs.slug }}
+          path: reports/
+          retention-days: 400
