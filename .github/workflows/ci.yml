@@ -12,8 +12,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
@@ -27,8 +27,8 @@ jobs:
       run:
         working-directory: terraform/github-governance
     steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: 1.9.8
       - run: terraform fmt -check -diff
@@ -39,20 +39,20 @@ jobs:
     name: crypto inventory (post-quantum readiness)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           repository: sudhi4devops/payments-api-encryption
           path: scan/payments-api-encryption
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: sudhi4devops/banking-secure-landing-zone
           path: scan/banking-secure-landing-zone
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: sudhi4devops/vault-pki-secrets-management
           path: scan/vault-pki-secrets-management
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
@@ -67,7 +67,7 @@ jobs:
               --json "cbom-$(basename "$repo").json" | tee -a "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: cbom
           path: cbom-*.json
@@ -76,8 +76,8 @@ jobs:
     name: PCI DSS delivery evidence (this repo)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt

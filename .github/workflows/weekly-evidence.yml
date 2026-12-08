@@ -22,8 +22,8 @@ jobs:
           - sudhi4devops/banking-resilience-dr
           - sudhi4devops/cuda-fraud-detection-gpu
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
@@ -32,7 +32,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - id: name
         run: echo "slug=$(echo '${{ matrix.repo }}' | tr '/' '_')" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: evidence-${{ steps.name.outputs.slug }}
           path: reports/
