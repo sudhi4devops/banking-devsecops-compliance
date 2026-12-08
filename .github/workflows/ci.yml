@@ -12,7 +12,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -27,7 +27,7 @@ jobs:
       run:
         working-directory: terraform/github-governance
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.9.8
@@ -39,16 +39,16 @@ jobs:
     name: crypto inventory (post-quantum readiness)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           repository: sudhi4devops/payments-api-encryption
           path: scan/payments-api-encryption
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: sudhi4devops/banking-secure-landing-zone
           path: scan/banking-secure-landing-zone
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: sudhi4devops/vault-pki-secrets-management
           path: scan/vault-pki-secrets-management
@@ -76,7 +76,7 @@ jobs:
     name: PCI DSS delivery evidence (this repo)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
