@@ -32,7 +32,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - id: name
         run: echo "slug=$(echo '${{ matrix.repo }}' | tr '/' '_')" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: evidence-${{ steps.name.outputs.slug }}
           path: reports/
