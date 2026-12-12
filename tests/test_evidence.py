@@ -15,12 +15,14 @@ GOOD_RULES = [
 ]
 
 
-def fake_api(rules, prs, reviews, codeowners=True, alerts=(), secret_scanning="enabled", vuln=204):
+def fake_api(
+    rules, prs, reviews, codeowners=True, alerts=(), secret_scanning="enabled", push_protection="enabled", vuln=204
+):
+    security = {"secret_scanning": {"status": secret_scanning}}
+    if push_protection is not None:
+        security["secret_scanning_push_protection"] = {"status": push_protection}
     responses = {
-        f"/repos/{REPO}": (
-            200,
-            {"default_branch": "main", "security_and_analysis": {"secret_scanning": {"status": secret_scanning}}},
-        ),
+        f"/repos/{REPO}": (200, {"default_branch": "main", "security_and_analysis": security}),
         f"/repos/{REPO}/rules/branches/main": (200, rules),
         f"/repos/{REPO}/contents/.github/CODEOWNERS": (200 if codeowners else 404, {}),
         f"/repos/{REPO}/contents/CODEOWNERS": (404, None),
@@ -82,6 +84,32 @@ def test_unknown_when_token_cannot_see_data():
     assert results["merged_prs_independently_approved"].status == "UNKNOWN"
 
 
+@pytest.mark.parametrize(
+    ("state", "expected", "detail"),
+    [
+        ("enabled", "PASS", "secret scanning push protection enabled"),
+        ("disabled", "FAIL", "secret scanning push protection disabled"),
+        (None, "UNKNOWN", "not visible with this token"),
+    ],
+)
+def test_push_protection(state, expected, detail):
+    get = fake_api(GOOD_RULES, [pr(1, "dev1")], {1: [review("lead")]}, push_protection=state)
+    result = Collector(REPO, get).push_protection_enabled()
+    assert (result.status, result.detail) == (expected, detail)
+
+    controls = {c["id"]: c["status"] for c in evaluate(Collector(REPO, get).run())}
+    assert controls["6.3"] == expected and controls["8.3"] == expected
+
+
+def test_push_protection_unknown_without_security_and_analysis():
+    def get(path):
+        if path == f"/repos/{REPO}":
+            return 200, {"default_branch": "main"}  # tokens without admin rights get no security_and_analysis
+        return fake_api(GOOD_RULES, [], {})(path)
+
+    assert Collector(REPO, get).push_protection_enabled().status == "UNKNOWN"
+
+
 def test_unreadable_repository():
     with pytest.raises(RuntimeError):
         Collector("acme/missing", lambda path: (404, None))
@@ -92,4 +120,6 @@ def test_reports_are_written_with_integrity_hash(tmp_path):
     json_path, md_path = write_reports(REPO, evaluate(Collector(REPO, get).run()), tmp_path)
     data = json.loads(json_path.read_text())
     assert len(data["sha256"]) == 64 and data["framework"] == "PCI DSS v4.0.1"
-    assert "| 6.5.1 |" in md_path.read_text()
+    md = md_path.read_text()
+    assert "| 6.5.1 |" in md
+    assert "push_protection_enabled: secret scanning push protection enabled" in md

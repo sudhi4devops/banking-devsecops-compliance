@@ -128,6 +128,18 @@ class Collector:
             "secret_scanning_enabled", "PASS" if state == "enabled" else "FAIL", f"secret scanning {state}"
         )
 
+    def push_protection_enabled(self) -> CheckResult:
+        # Push protection blocks a push that contains a detected secret, before it reaches the repository
+        sa = self.meta.get("security_and_analysis") or {}
+        state = (sa.get("secret_scanning_push_protection") or {}).get("status")
+        if state is None:
+            return CheckResult("push_protection_enabled", "UNKNOWN", "not visible with this token")
+        return CheckResult(
+            "push_protection_enabled",
+            "PASS" if state == "enabled" else "FAIL",
+            f"secret scanning push protection {state}",
+        )
+
     def dependency_alerts_enabled(self) -> CheckResult:
         status, _ = self.get(f"/repos/{self.repo}/vulnerability-alerts")
         if status == 204:
@@ -175,6 +187,7 @@ class Collector:
             "no_branch_deletion",
             "codeowners_file_present",
             "secret_scanning_enabled",
+            "push_protection_enabled",
             "dependency_alerts_enabled",
             "no_open_critical_dependency_alerts",
             "merged_prs_independently_approved",

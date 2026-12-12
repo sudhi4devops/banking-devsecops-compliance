@@ -27,8 +27,8 @@ See **[docs/change-management.md](docs/change-management.md)** for the full flow
 | `terraform/github-governance` | **Branch rulesets as code** for every regulated repo: 2 approvals, code-owner review, last-push approval, signed commits, strict status checks, no force push or deletion; Dependabot security updates on |
 | `.github/workflows/pr-governance.yml` | PR gates: **four-eyes** (approval by a non-author) and **all commits verified** |
 | `.github/workflows/release.yml` | Wheel + SPDX SBOM → `attest-build-provenance` + `attest-sbom` → `gh attestation verify` |
-| `compliance/evidence.py` | Reads rulesets, CODEOWNERS, secret scanning, Dependabot alerts and a **sample of merged PRs** (were they independently approved?), maps them to PCI DSS controls, writes JSON + Markdown with a SHA-256 |
-| `controls/pci-dss-4.0.1.yaml` | Control catalog: requirement → automated checks (6.2.3, 6.2.4, 6.3.2, 6.3.3, 6.5.1, 6.5.4, 7.2.1, 10.2.1, 11.3.1) |
+| `compliance/evidence.py` | Reads rulesets, CODEOWNERS, secret scanning and push protection, Dependabot alerts and a **sample of merged PRs** (were they independently approved?), maps them to PCI DSS controls, writes JSON + Markdown with a SHA-256 |
+| `controls/pci-dss-4.0.1.yaml` | Control catalog: requirement → automated checks (6.2.3, 6.2.4, 6.3, 6.3.2, 6.3.3, 6.5.1, 6.5.4, 7.2.1, 8.3, 10.2.1, 11.3.1) |
 | `compliance/crypto_inventory.py` | CBOM-style scan of code and IaC: MD5/SHA-1/DES/RC4/ECB/TLS < 1.2/RSA < 2048 are **broken**; RSA/ECC/DH are **quantum-vulnerable** (migrate to ML-KEM / ML-DSA, FIPS 203/204); AES-256, SHA-2 and PQC are **safe** |
 | `.github/workflows/weekly-evidence.yml` | Scheduled evidence for all banking repos, kept as artifacts for 400 days |
 
@@ -59,7 +59,7 @@ Intentional uses, such as a test that proves TLS 1.1 is *refused*, are marked in
 ## Use it
 
 ```bash
-pip install -r requirements-dev.txt && pytest                 # 16 tests
+pip install -r requirements-dev.txt && pytest                 # 20 tests
 python -m compliance.crypto_inventory path/to/repo --json cbom.json
 GITHUB_TOKEN=... python -m compliance.evidence --repo sudhi4devops/payments-api-encryption --out reports
 
