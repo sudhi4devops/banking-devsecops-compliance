@@ -23,6 +23,7 @@ flowchart LR
 | Independent review | ≥ 2 approvals, last pusher can't approve, stale approvals dismissed | Ruleset `pull_request`, `pr-governance/four-eyes` | 6.2.3, 6.5.1 |
 | Separation of duties | Security team owns controls, pipelines and IaC | `CODEOWNERS` + `require_code_owner_review` | 6.5.4, 7.2.1 |
 | Security testing before merge | Required status checks, strict (branch up to date) | Ruleset `required_status_checks` | 6.2.4, 11.3.1 |
+| Secrets never reach the repository | Secret scanning push protection rejects pushes that contain a detected secret | Repository security settings; verified by the `push_protection_enabled` evidence check | 6.3, 8.3 |
 | Tamper-proof history | No force push, no branch deletion, linear history | Ruleset | 6.5.1, 10.3 |
 | Artifact integrity | Build once, signed SLSA provenance + SBOM, verified before use | `release.yml` | 6.3.2 |
 | Production approval | Deployment needs reviewer approval (CAB) | GitHub environment protection rules | 6.5.1 |

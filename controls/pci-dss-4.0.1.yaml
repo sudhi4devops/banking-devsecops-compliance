@@ -8,6 +8,9 @@ controls:
   - id: "6.2.4"
     title: Software engineering techniques prevent common vulnerabilities
     checks: [required_status_checks]
+  - id: "6.3"
+    title: Security vulnerabilities are identified and addressed
+    checks: [push_protection_enabled]
   - id: "6.3.2"
     title: Inventory of custom and third-party software components
     checks: [dependency_alerts_enabled]
@@ -23,6 +26,9 @@ controls:
   - id: "7.2.1"
     title: Access is assigned on least privilege
     checks: [code_owners_review_required]
+  - id: "8.3"
+    title: Strong authentication for users and administrators is established and managed
+    checks: [push_protection_enabled]
   - id: "10.2.1"
     title: Audit logs capture individual user actions
     checks: [signed_commits_required]
